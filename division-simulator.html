@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Изгубени доказателства – Деление с опашка</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5e6c8;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, #e0cda9 31px, #e0cda9 32px);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  #app {
+    max-width: 640px;
+    width: 100%;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .intro-card {
+    background: #fffdf5;
+    border: 3px solid #8d6e3f;
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,.15);
+    margin-top: 30px;
+  }
+  .intro-card .badge { font-size: 72px; }
+  .intro-card h1 {
+    font-size: 28px;
+    color: #4e342e;
+    margin: 12px 0 4px;
+  }
+  .intro-card h2 {
+    font-size: 16px;
+    color: #8d6e63;
+    font-weight: 400;
+    margin-bottom: 20px;
+  }
+  .intro-card .story {
+    font-size: 15px;
+    color: #5d4037;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 32px;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: #ff8f00; color: #fff; }
+  .btn-green  { background: #43a047; color: #fff; }
+  .btn-small  { padding: 10px 20px; font-size: 15px; }
+
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fffdf5;
+    border: 2px solid #bcaaa4;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    color: #5d4037;
+  }
+  .stars { letter-spacing: 3px; font-size: 20px; }
+
+  .problem-card {
+    background: #fff;
+    border: 3px solid #6d4c41;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.1);
+  }
+  .problem-card .case-title {
+    font-size: 13px;
+    color: #8d6e63;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .division-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 32px;
+    font-weight: 700;
+    color: #3e2723;
+    font-family: 'Courier New', Courier, monospace;
+    flex-wrap: wrap;
+  }
+  .q-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 48px;
+    border: 2px dashed #bcaaa4;
+    border-radius: 8px;
+    margin: 0 2px;
+    font-size: 30px;
+    color: #bbb;
+    background: #fafafa;
+    transition: all .3s;
+  }
+  .q-box.filled {
+    border-color: #ff8f00;
+    background: #fff8e1;
+    color: #e65100;
+    animation: popIn .4s;
+  }
+
+  .step-card {
+    background: #fffde7;
+    border: 2px solid #ffe082;
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .step-card .icon {
+    position: absolute;
+    top: -18px;
+    left: 18px;
+    font-size: 36px;
+    background: #fffde7;
+    padding: 0 6px;
+  }
+  .step-message {
+    font-size: 17px;
+    color: #4e342e;
+    margin-bottom: 14px;
+    line-height: 1.5;
+    padding-top: 8px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .input-label {
+    font-size: 20px;
+    font-weight: 700;
+    color: #5d4037;
+    font-family: 'Courier New', monospace;
+  }
+  #answer-input {
+    width: 90px;
+    height: 46px;
+    font-size: 24px;
+    text-align: center;
+    border: 2px solid #bcaaa4;
+    border-radius: 10px;
+    outline: none;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    transition: border-color .2s;
+  }
+  #answer-input:focus { border-color: #ff8f00; }
+
+  .feedback {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 22px;
+  }
+  .feedback.correct { color: #2e7d32; }
+  .feedback.wrong   { color: #c62828; }
+  .feedback.hint    { color: #ef6c00; }
+
+  .work-log {
+    background: #fff;
+    border: 2px solid #d7ccc8;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .work-log h3 {
+    font-size: 14px;
+    color: #8d6e63;
+    margin-bottom: 8px;
+  }
+  .log-entry {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: #4e342e;
+    padding: 3px 0;
+    animation: slideIn .3s;
+  }
+  .log-entry.divider {
+    color: #bcaaa4;
+    font-size: 13px;
+  }
+
+  .fact-card {
+    background: #fffdf5;
+    border: 3px solid #8d6e3f;
+    border-radius: 16px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,.15);
+    margin-top: 30px;
+    animation: fadeUp .6s;
+  }
+  .fact-card .scroll { font-size: 64px; }
+  .fact-card h2 {
+    color: #4e342e;
+    margin: 12px 0 18px;
+    font-size: 22px;
+  }
+  .fact-text {
+    font-size: 16px;
+    color: #5d4037;
+    line-height: 1.7;
+    text-align: left;
+    background: #f9f3e3;
+    border-left: 4px solid #ff8f00;
+    padding: 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 24px;
+  }
+
+  .end-card {
+    background: #fffdf5;
+    border: 3px solid #8d6e3f;
+    border-radius: 16px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,.15);
+    margin-top: 30px;
+    animation: fadeUp .6s;
+  }
+  .end-card h1 {
+    color: #4e342e;
+    font-size: 26px;
+    margin: 10px 0;
+  }
+  .end-card .trophy { font-size: 72px; }
+  .all-facts {
+    text-align: left;
+    margin: 20px 0;
+  }
+  .all-facts .fact-item {
+    background: #f9f3e3;
+    border-left: 4px solid #ff8f00;
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5d4037;
+  }
+
+  @keyframes popIn {
+    0%   { transform: scale(.5); }
+    60%  { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  .shake { animation: shake .4s; }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO -->
+  <div id="intro-screen" class="screen active">
+    <div class="intro-card">
+      <div class="badge">&#x1F50D;</div>
+      <h1>Изгубени доказателства</h1>
+      <h2>Детективско бюро по математика</h2>
+      <p class="story">
+        Добре дошъл, млад детектив! Важни факти от българската история са изчезнали
+        мистериозно. За да ги върнеш, трябва да решиш задачи с <strong>деление</strong>.
+        Всяка вярно решена задача разкрива по едно изгубено доказателство.<br><br>
+        Ще те водя стъпка по стъпка: <em>дели, умножавай, изваждай и смъквай цифри</em>.
+        Готов ли си?
+      </p>
+      <button class="btn btn-primary" onclick="startGame()">&#x1F50E; Започни разследването!</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-screen" class="screen">
+    <div class="progress-bar">
+      <span id="case-label">Дело 1 / 8</span>
+      <span class="stars" id="stars-display"></span>
+    </div>
+
+    <div class="problem-card">
+      <div class="case-title" id="case-title">Дело #1</div>
+      <div class="division-display">
+        <span id="dividend-display"></span>
+        <span>:</span>
+        <span id="divisor-display"></span>
+        <span>=</span>
+        <span id="quotient-boxes"></span>
+      </div>
+    </div>
+
+    <div class="step-card" id="step-card">
+      <div class="icon">&#x1F50D;</div>
+      <p class="step-message" id="step-message"></p>
+      <div class="input-row" id="input-row">
+        <span class="input-label" id="input-label"></span>
+        <input type="number" id="answer-input" autocomplete="off" />
+        <button class="btn btn-green btn-small" id="check-btn" onclick="checkAnswer()">&#x2714; Провери</button>
+      </div>
+      <p class="feedback" id="feedback"></p>
+    </div>
+
+    <div class="work-log" id="work-log">
+      <h3>&#x1F4D3; Работна тетрадка:</h3>
+      <div id="log-entries"></div>
+    </div>
+  </div>
+
+  <!-- FACT REVEAL -->
+  <div id="fact-screen" class="screen">
+    <div class="fact-card">
+      <div class="scroll">&#x1F4DC;</div>
+      <h2>Доказателство разкрито!</h2>
+      <p class="fact-text" id="fact-text"></p>
+      <button class="btn btn-primary" id="next-btn" onclick="nextProblem()">&#x27A1; Следващо дело</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div id="end-screen" class="screen">
+    <div class="end-card">
+      <div class="trophy">&#x1F3C6;</div>
+      <h1>Поздравления, детектив!</h1>
+      <p style="color:#5d4037; margin-bottom:18px;">Всички 8 доказателства са намерени! Ето какво научи за България:</p>
+      <div class="all-facts" id="all-facts"></div>
+      <button class="btn btn-primary" onclick="resetGame()">&#x1F504; Играй отново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROBLEMS = [
+  { dividend: 462, divisor: 2,
+    fact: "България е основана през 681 г. от хан Аспарух край река Дунав. Тя е една от най-старите държави в Европа!" },
+  { dividend: 369, divisor: 3,
+    fact: "Братята Кирил и Методий създават глаголицата – първата славянска азбука – през 863 г." },
+  { dividend: 514, divisor: 2,
+    fact: "Плиска е първата столица на България, основана заедно с държавата през 681 г." },
+  { dividend: 848, divisor: 4,
+    fact: "Мадарският конник е уникален скален релеф на 23 м височина, създаден преди повече от 1300 години." },
+  { dividend: 936, divisor: 3,
+    fact: "Цар Симеон Велики управлява България в нейния Златен век (893–927 г.), когато страната е най-могъща." },
+  { dividend: 756, divisor: 6,
+    fact: "Великото Търново е столица на Второто българско царство (1185–1393 г.) и е известно като „Царевград“." },
+  { dividend: 952, divisor: 7,
+    fact: "Васил Левски – Апостолът на свободата – създава мрежа от тайни революционни комитети из цяла България." },
+  { dividend: 738, divisor: 6,
+    fact: "На 3 март 1878 г. е подписан Санстефанският мирен договор, с който България е освободена от петвековно османско владичество." }
+];
+
+let probIdx = 0;
+let stepIdx = 0;
+let steps = [];
+let rounds = [];
+let attempts = 0;
+let solvedCount = 0;
+
+function computeRounds(dividend, divisor) {
+  const digits = String(dividend).split('').map(Number);
+  const result = [];
+  let current = 0;
+
+  for (let i = 0; i < digits.length; i++) {
+    current = current * 10 + digits[i];
+
+    if (current < divisor && result.length === 0 && i < digits.length - 1) {
+      continue;
+    }
+
+    const qDigit = Math.floor(current / divisor);
+    const product = qDigit * divisor;
+    const remainder = current - product;
+
+    result.push({
+      currentNum: current,
+      quotientDigit: qDigit,
+      product: product,
+      remainder: remainder,
+      digitIndex: i,
+      isFirst: result.length === 0
+    });
+
+    current = remainder;
+  }
+  return result;
+}
+
+function generateSteps(dividend, divisor) {
+  const r = computeRounds(dividend, divisor);
+  rounds = r;
+  const digits = String(dividend).split('').map(Number);
+  const s = [];
+
+  for (let i = 0; i < r.length; i++) {
+    const round = r[i];
+
+    if (round.isFirst) {
+      const firstDigit = digits[0];
+      if (round.currentNum === firstDigit) {
+        s.push({
+          msg: 'Погледни първата цифра: <strong>' + firstDigit + '</strong>. Колко пъти ' + divisor + ' се събира в ' + firstDigit + '?',
+          label: round.currentNum + ' : ' + divisor + ' = ',
+          expected: round.quotientDigit,
+          type: 'divide', ri: i,
+          hint: buildMultTable(divisor, round.currentNum)
+        });
+      } else {
+        s.push({
+          msg: 'Първата цифра <strong>' + digits[0] + '</strong> е по-малка от <strong>' + divisor + '</strong>. Вземи и следващата – получаваш <strong>' + round.currentNum + '</strong>. Колко пъти ' + divisor + ' се събира в ' + round.currentNum + '?',
+          label: round.currentNum + ' : ' + divisor + ' = ',
+          expected: round.quotientDigit,
+          type: 'divide', ri: i,
+          hint: buildMultTable(divisor, round.currentNum)
+        });
+      }
+    } else {
+      s.push({
+        msg: 'Раздели <strong>' + round.currentNum + '</strong> на <strong>' + divisor + '</strong>. Колко пъти ' + divisor + ' се събира в ' + round.currentNum + '?',
+        label: round.currentNum + ' : ' + divisor + ' = ',
+        expected: round.quotientDigit,
+        type: 'divide', ri: i,
+        hint: buildMultTable(divisor, round.currentNum)
+      });
+    }
+
+    s.push({
+      msg: 'Сега умножи: <strong>' + round.quotientDigit + ' × ' + divisor + '</strong> = ?',
+      label: round.quotientDigit + ' × ' + divisor + ' = ',
+      expected: round.product,
+      type: 'multiply', ri: i,
+      hint: round.quotientDigit + ' × ' + divisor + ' – преброй: ' + Array.from({length: round.quotientDigit}, function(_, k) { return divisor * (k + 1); }).join(', ')
+    });
+
+    s.push({
+      msg: 'Извади: <strong>' + round.currentNum + ' − ' + round.product + '</strong> = ?',
+      label: round.currentNum + ' − ' + round.product + ' = ',
+      expected: round.remainder,
+      type: 'subtract', ri: i,
+      hint: 'Колко остава от ' + round.currentNum + ', ако извадиш ' + round.product + '?'
+    });
+
+    if (i < r.length - 1) {
+      var nextDigit = digits[round.digitIndex + 1];
+      var newNum = r[i + 1].currentNum;
+      if (round.remainder === 0) {
+        s.push({
+          msg: '⬇️ Смъкни следващата цифра <strong>' + nextDigit + '</strong> надолу. Какво число получаваш?',
+          label: '→ ',
+          expected: newNum,
+          type: 'bringdown', ri: i,
+          hint: 'Остатъкът е 0, смъкваш ' + nextDigit + ' – получаваш ' + newNum + '.'
+        });
+      } else {
+        s.push({
+          msg: '⬇️ Смъкни следващата цифра <strong>' + nextDigit + '</strong> до <strong>' + round.remainder + '</strong>. Какво число получаваш?',
+          label: '→ ',
+          expected: newNum,
+          type: 'bringdown', ri: i,
+          hint: 'Напиши ' + nextDigit + ' до ' + round.remainder + ' – получаваш ' + newNum + '.'
+        });
+      }
+    }
+  }
+
+  return s;
+}
+
+function buildMultTable(divisor, upTo) {
+  var parts = [];
+  for (var k = 1; k <= 9; k++) {
+    var p = divisor * k;
+    parts.push(divisor + '×' + k + '=' + p);
+    if (p >= upTo) break;
+  }
+  return 'Подсказка: ' + parts.join(', ');
+}
+
+function show(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgress() {
+  document.getElementById('case-label').textContent = 'Дело ' + (probIdx + 1) + ' / ' + PROBLEMS.length;
+  var stars = '';
+  for (var i = 0; i < PROBLEMS.length; i++) {
+    stars += i < solvedCount ? '⭐' : '☆';
+  }
+  document.getElementById('stars-display').textContent = stars;
+}
+
+function addLogEntry(text, cls) {
+  var div = document.createElement('div');
+  div.className = 'log-entry' + (cls ? ' ' + cls : '');
+  div.textContent = text;
+  document.getElementById('log-entries').appendChild(div);
+  div.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+function clearLog() {
+  document.getElementById('log-entries').innerHTML = '';
+}
+
+function setFeedback(text, cls) {
+  var fb = document.getElementById('feedback');
+  fb.textContent = text;
+  fb.className = 'feedback ' + cls;
+}
+
+function clearFeedback() {
+  setFeedback('', '');
+}
+
+function renderQuotientBoxes(count) {
+  var container = document.getElementById('quotient-boxes');
+  container.innerHTML = '';
+  for (var i = 0; i < count; i++) {
+    var span = document.createElement('span');
+    span.className = 'q-box';
+    span.id = 'qb-' + i;
+    span.textContent = '?';
+    container.appendChild(span);
+  }
+}
+
+function fillQuotientDigit(roundIndex, digit) {
+  var box = document.getElementById('qb-' + roundIndex);
+  if (box) {
+    box.textContent = digit;
+    box.classList.add('filled');
+  }
+}
+
+function startGame() {
+  probIdx = 0;
+  solvedCount = 0;
+  loadProblem();
+  show('game-screen');
+}
+
+function resetGame() {
+  probIdx = 0;
+  solvedCount = 0;
+  show('intro-screen');
+}
+
+function loadProblem() {
+  var p = PROBLEMS[probIdx];
+  steps = generateSteps(p.dividend, p.divisor);
+  stepIdx = 0;
+  attempts = 0;
+
+  document.getElementById('case-title').textContent = 'Дело #' + (probIdx + 1);
+  document.getElementById('dividend-display').textContent = p.dividend;
+  document.getElementById('divisor-display').textContent = p.divisor;
+  renderQuotientBoxes(rounds.length);
+  clearLog();
+  clearFeedback();
+  updateProgress();
+  document.getElementById('step-card').style.display = '';
+  showStep();
+}
+
+function showStep() {
+  if (stepIdx >= steps.length) {
+    finishProblem();
+    return;
+  }
+  var step = steps[stepIdx];
+  document.getElementById('step-message').innerHTML = step.msg;
+  document.getElementById('input-label').textContent = step.label;
+  var input = document.getElementById('answer-input');
+  input.value = '';
+  input.focus();
+  clearFeedback();
+  attempts = 0;
+}
+
+function checkAnswer() {
+  var input = document.getElementById('answer-input');
+  var val = parseInt(input.value, 10);
+  var step = steps[stepIdx];
+
+  if (isNaN(val)) {
+    setFeedback('Моля, въведи число.', 'wrong');
+    return;
+  }
+
+  if (val === step.expected) {
+    setFeedback('✅ Правилно! Браво!', 'correct');
+    logStep(step);
+    if (step.type === 'divide') {
+      fillQuotientDigit(step.ri, step.expected);
+    }
+    stepIdx++;
+    attempts = 0;
+    setTimeout(function() {
+      clearFeedback();
+      showStep();
+    }, 800);
+  } else {
+    attempts++;
+    input.classList.add('shake');
+    setTimeout(function() { input.classList.remove('shake'); }, 400);
+
+    if (attempts >= 3) {
+      setFeedback('Отговорът е ' + step.expected + '. Запомни и продължи!', 'hint');
+      logStep(step);
+      if (step.type === 'divide') fillQuotientDigit(step.ri, step.expected);
+      stepIdx++;
+      setTimeout(function() { clearFeedback(); showStep(); }, 1500);
+    } else if (attempts >= 2) {
+      setFeedback(step.hint || 'Опитай пак!', 'hint');
+      input.value = '';
+      input.focus();
+    } else {
+      setFeedback('❌ Не съвсем. Опитай отново!', 'wrong');
+      input.value = '';
+      input.focus();
+    }
+  }
+}
+
+function logStep(step) {
+  switch (step.type) {
+    case 'divide':
+      addLogEntry(step.label + step.expected);
+      break;
+    case 'multiply':
+      addLogEntry(step.label + step.expected);
+      break;
+    case 'subtract':
+      addLogEntry(step.label + step.expected);
+      break;
+    case 'bringdown':
+      addLogEntry('↓ Смъкни → ' + step.expected, 'divider');
+      break;
+  }
+}
+
+function finishProblem() {
+  var p = PROBLEMS[probIdx];
+  var quotient = p.dividend / p.divisor;
+  addLogEntry('━━━━━━━━━━━━━━━━', 'divider');
+  addLogEntry('✅ ' + p.dividend + ' : ' + p.divisor + ' = ' + quotient);
+
+  document.getElementById('step-card').style.display = 'none';
+  solvedCount++;
+  updateProgress();
+
+  launchConfetti();
+
+  setTimeout(function() {
+    document.getElementById('fact-text').textContent = p.fact;
+    if (probIdx >= PROBLEMS.length - 1) {
+      document.getElementById('next-btn').textContent = '🏆 Виж всички доказателства';
+    } else {
+      document.getElementById('next-btn').textContent = '➡️ Следващо дело';
+    }
+    show('fact-screen');
+  }, 1200);
+}
+
+function nextProblem() {
+  probIdx++;
+  if (probIdx >= PROBLEMS.length) {
+    showEndScreen();
+  } else {
+    loadProblem();
+    show('game-screen');
+  }
+}
+
+function showEndScreen() {
+  var container = document.getElementById('all-facts');
+  container.innerHTML = '';
+  for (var i = 0; i < PROBLEMS.length; i++) {
+    var div = document.createElement('div');
+    div.className = 'fact-item';
+    div.innerHTML = '<strong>Дело #' + (i + 1) + ':</strong> ' + PROBLEMS[i].fact;
+    container.appendChild(div);
+  }
+  show('end-screen');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  var container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  var colors = ['#ff8f00', '#43a047', '#1e88e5', '#e53935', '#8e24aa', '#fdd835'];
+  for (var i = 0; i < 40; i++) {
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    container.appendChild(piece);
+  }
+
+  setTimeout(function() { container.remove(); }, 4000);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var gameScreen = document.getElementById('game-screen');
+    if (gameScreen.classList.contains('active') && document.getElementById('step-card').style.display !== 'none') {
+      checkAnswer();
+    }
+  }
+});
+</script>
+</body>
+</html>
